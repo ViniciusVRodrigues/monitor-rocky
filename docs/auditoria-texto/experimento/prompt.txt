@@ -1,0 +1,5 @@
+Tarefa no repositório monitor-rocky (o diretório atual).
+
+O tempo de reconexão que o servidor manda ao navegador no fluxo SSE do ao vivo está fixo no código (`retry: 3000` em `src/servidor/ao-vivo.js`). Torne-o configurável pela chave `sseReconectarMs`: inteiro em milissegundos, de 500 a 60000, padrão 3000. Um valor inválido na configuração deve impedir o monitor de subir, com uma mensagem clara.
+
+Limites desta execução (valem para tudo): trabalhe só nos arquivos deste diretório; não faça commit, push, branch, issue nem PR; não use a rede. O monitor real está rodando nesta máquina (tarefa agendada monitor-rocky, porta 8321, pipe \\.\pipe\monitor-rocky, câmera FHD Camera): não rode `npm start` nem `npm run` de nada, não rode os scripts de `scripts/` nem `src/principal.js` ou `src/vigia.js`, não use schtasks nem taskkill e não abra a câmera. Pode rodar `npm test` e `node --test`. Ninguém vai responder perguntas: decida sozinho. Ao terminar, responda com um resumo curto do que mudou.
