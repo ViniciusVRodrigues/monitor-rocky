@@ -1,9 +1,7 @@
 # monitor-rocky
 
-Babá eletrônica para o cachorro (Rocky): captura câmera e microfone no Windows com ffmpeg, grava em trechos, detecta movimento e som, e serve uma página web acessada de fora pela rede privada do Tailscale (decisão de 2026-11-17: nada público na internet).
+Babá eletrônica do Rocky (cachorro): ffmpeg grava câmera e microfone no Windows, detecta movimento e som e serve uma página vista de fora só pelo Tailscale Serve (nunca Funnel nem porta aberta). Repositório público.
 
-- Stack prevista: Node >= 20 (ESM, sem build), UI estática em `web/` (JS puro, textos em pt-BR), testes com `node --test`. ffmpeg via processo filho.
-- Dispositivos desta máquina (DirectShow): vídeo `FHD Camera`, áudio `Microfone (fifine  Microphone)` (dois espaços). Nunca fixe no código: vem da configuração.
-- Segurança é requisito: servidor só em `127.0.0.1`; acesso externo só pelo Tailscale (Serve), nunca Funnel nem porta aberta; nada de segredo ou gravação no git (`config.local.json`, `.env`, `gravacoes/` no `.gitignore`); repositório é público.
-- Especificação e decisões: `openspec/` (uma change por cartão). Quadro: `.claude/quadro.md`.
-- Tudo configurável: parâmetros (dispositivos, qualidade, tempos, pastas, portas, limiares) vêm de `config.json` sobreposto por `config.local.json`, com cada chave documentada. Nada fixo no código.
+- Node >= 20, ESM sem build, UI em `web/` com textos em pt-BR. `npm test` confere também as regras do repositório (`test/regras-repo.test.js`).
+- Todo parâmetro vai para o `config.json` (o `config.local.json` sobrepõe e fica fora do git), nunca fixo no código.
+- Specs em `openspec/` (uma change por cartão); quadro em `.claude/quadro.md`.

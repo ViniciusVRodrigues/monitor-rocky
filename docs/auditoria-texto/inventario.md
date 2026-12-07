@@ -47,4 +47,4 @@ Total de texto de instrução no repositório (CLAUDE.md + skills + comandos): *
 | 15 | (implícita na 13) chave nova validada ao carregar | checável | `test/regras-repo.test.js` ("toda chave... é validada ao carregar") |
 | 16 | Nada fixo no código | julgamento | fica (não dá para achar toda constante por lint) |
 
-Resultado da poda proposta: `CLAUDE.md` de 1153 para 587 bytes (`docs/auditoria-texto/experimento/CLAUDE.min.md`), a confirmar pelo experimento (par B × C).
+Resultado da poda: `CLAUDE.md` de 1153 para 587 bytes. O experimento foi encerrado antes do par B × C (ver `relatorio.md`).
