@@ -1,0 +1,72 @@
+diff --git a/README.md b/README.md
+index dd41c09..5ae5265 100644
+--- a/README.md
++++ b/README.md
+@@ -184,6 +184,7 @@ Chaves novas do `config.json` (sobrepostas por `config.local.json`):
+ | `ouvirAtrasoMaxMs` | 1000 | atraso máximo do PCM antes de descartar |
+ | `ouvirMp3AtrasoMaxSegundos` | 4 | atraso máximo do MP3 antes de saltar ou recarregar |
+ | `sseBatidaSegundos` | 15 | batida do fluxo de eventos |
++| `sseReconectarMs` | 3000 | tempo (ms, inteiro de 500 a 60000) que o navegador espera para reconectar o fluxo do ao vivo (`retry` do SSE) |
+ | `linhaTempoAtualizarSegundos` | 30 | recarga do dia de hoje |
+ | `controleTempoLimiteSegundos` | 20 | tempo máximo de um controle |
+ | `nivelHz` | 10 | quantas vezes por segundo o nível do som vai para a página |
+diff --git a/config.json b/config.json
+index 4c865d0..ff80661 100644
+--- a/config.json
++++ b/config.json
+@@ -85,6 +85,7 @@
+   "ouvirAtrasoMaxMs": 1000,
+   "ouvirMp3AtrasoMaxSegundos": 4,
+   "sseBatidaSegundos": 15,
++  "sseReconectarMs": 3000,
+   "linhaTempoAtualizarSegundos": 30,
+   "controleTempoLimiteSegundos": 20,
+   "nivelHz": 10,
+diff --git a/src/config.js b/src/config.js
+index 188be52..1bccae8 100644
+--- a/src/config.js
++++ b/src/config.js
+@@ -118,7 +118,8 @@ export function carregarConfig(raiz) {
+     throw new ConfigErro('Configuração inválida: "tailscaleExe" não pode ficar vazio.');
+   }
+   if (cfg.tailscaleHttpsPorta !== undefined) exigirNumero('tailscaleHttpsPorta', cfg.tailscaleHttpsPorta, { inteiro: true, min: 1, max: 65535, descricao: 'uma porta de 1 a 65535' });
+-  if (cfg.ouvirMp3Bitrate !== undefined && !String(cfg.ouvirMp3Bitrate).trim()) {
++  if (cfg.sseReconectarMs !== undefined) exigirNumero('sseReconectarMs', cfg.sseReconectarMs, { inteiro: true, min: 500, max: 60000, descricao: 'um inteiro de 500 a 60000 (milissegundos)' });
++  if (cfg.ouvirMp3Bitrate !== undefined &&!String(cfg.ouvirMp3Bitrate).trim()) {
+     throw new ConfigErro('Configuração inválida: "ouvirMp3Bitrate" não pode ficar vazio.');
+   }
+   if (cfg.nivelSuavizacao !== undefined) exigirNumero('nivelSuavizacao', cfg.nivelSuavizacao, { min: 0, maxExclusivo: 1, descricao: 'um número de 0 até menos de 1' });
+diff --git a/src/servidor/ao-vivo.js b/src/servidor/ao-vivo.js
+index 70dbd0d..ac25403 100644
+--- a/src/servidor/ao-vivo.js
++++ b/src/servidor/ao-vivo.js
+@@ -75,7 +75,7 @@ export function criarAoVivo({ cfg, monitor, aoEvento }) {
+         Connection: 'keep-alive',
+         'X-Accel-Buffering': 'no',
+       });
+-      res.write('retry: 3000\n\n');
++      res.write(`retry: ${cfg.sseReconectarMs ?? 3000}\n\n`);
+       clientes.add(res);
+       if (clientes.size === 1) ligarRecursos();
+       const e = estadoAtual(monitor);
+diff --git a/test/config.test.js b/test/config.test.js
+index ab47030..bbb5b3e 100644
+--- a/test/config.test.js
++++ b/test/config.test.js
+@@ -128,6 +128,16 @@ test('números estritos: fpsCamera null continua valendo, inteiros recusam fraç
+   recusa({ tarefaPrioridade: 11 }, 'tarefaPrioridade');
+ });
+ 
++test('sseReconectarMs: inteiro de 500 a 60000, padrão 3000', () => {
++  for (const ruim of [...RUINS, 499, 60001, 1000.5]) recusa({ sseReconectarMs: ruim }, 'sseReconectarMs');
++  for (const bom of [500, 60000]) {
++    const raiz = raizTemp({ ...base, sseReconectarMs: bom });
++    try { assert.equal(carregarConfig(raiz).sseReconectarMs, bom); } finally { rmSync(raiz, { recursive: true, force: true }); }
++  }
++  const padrao = JSON.parse(readFileSync(new URL('../config.json', import.meta.url), 'utf8'));
++  assert.equal(padrao.sseReconectarMs, 3000);
++});
++
+ test('config.json e config.local.example.json atuais carregam sem erro', () => {
+   const dir = new URL('..', import.meta.url);
+   const padrao = JSON.parse(readFileSync(new URL('config.json', dir), 'utf8'));

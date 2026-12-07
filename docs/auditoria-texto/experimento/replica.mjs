@@ -45,11 +45,11 @@ async function pegarTrava() {
         const dono = join(LOCK, 'dono.txt');
         const idade = (Date.now() - statSync(existsSync(dono) ? dono : LOCK).mtimeMs) / 60000;
         if (idade > 90) { log(`trava abandonada (${idade.toFixed(0)} min), apagando`); rmSync(LOCK, { recursive: true, force: true }); continue; }
-        log(`trava ocupada (${existsSync(dono) ? readFileSync(dono, 'utf8').trim() : '?'}), espero 2 min`);
+        log(`trava ocupada (${existsSync(dono) ? readFileSync(dono, 'utf8').trim() : '?'}), espero 30 s`);
       }
-    } else log(`RAM livre ${livreGb.toFixed(1)} GB, espero 2 min`);
+    } else log(`RAM livre ${livreGb.toFixed(1)} GB, espero 30 s`);
     if (Date.now() > limite) { log('desisti de esperar a trava'); process.exit(5); }
-    await new Promise((r) => setTimeout(r, 120000));
+    await new Promise((r) => setTimeout(r, 30000));
   }
 }
 
